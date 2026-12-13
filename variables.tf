@@ -121,7 +121,7 @@ variable "audit_log_lifecycle_expiration_days" {
   description = "The number of days after log creation when the log file is expired. Setting to zero disables the expiration."
   type        = number
   default     = 0
-} 
+}
 
 variable "audit_log_bucket_force_destroy" {
   description = "A boolean that indicates all objects should be deleted from the audit log bucket so that the bucket can be destroyed without error. These objects are not recoverable."
@@ -726,6 +726,6 @@ variable "cloudwatch_central_monitoring_resource_types" {
 
 variable "cloudwatch_central_monitoring_sink_arn" {
   description = "A map of region to the monitoring data sink ARN. Only used for source accounts."
-  type = map(string)
-  default = {}
+  type        = map(string)
+  default     = {}
 }

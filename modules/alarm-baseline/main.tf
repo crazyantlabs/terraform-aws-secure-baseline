@@ -541,8 +541,8 @@ resource "aws_cloudwatch_metric_alarm" "organizations_changes" {
 resource "aws_cloudwatch_query_definition" "unauthorized_api_calls" {
   count = var.unauthorized_api_calls_enabled ? 1 : 0
 
-  name = "CIS benchmark/UnauthorizedAPICallsQuery"
-  query_string = <<EOF
+  name            = "CIS benchmark/UnauthorizedAPICallsQuery"
+  query_string    = <<EOF
 fields @timestamp, @message, eventName, errorCode, sourceIPAddress, userIdentity.arn
 | filter (errorCode like /UnauthorizedOperation/ or errorCode like /AccessDenied/) 
   and sourceIPAddress != 'delivery.logs.amazonaws.com' 
@@ -556,8 +556,8 @@ EOF
 resource "aws_cloudwatch_query_definition" "no_mfa_console_signin" {
   count = var.no_mfa_console_signin_enabled ? 1 : 0
 
-  name = "CIS benchmark/NoMFAConsoleSigninQuery"
-  query_string = <<EOF
+  name            = "CIS benchmark/NoMFAConsoleSigninQuery"
+  query_string    = <<EOF
 fields @timestamp, @message, eventName, userIdentity.type, additionalEventData.MFAUsed, responseElements.ConsoleLogin
 | filter eventName = 'ConsoleLogin' 
   and additionalEventData.MFAUsed != 'Yes'
@@ -571,8 +571,8 @@ EOF
 resource "aws_cloudwatch_query_definition" "root_usage" {
   count = var.root_usage_enabled ? 1 : 0
 
-  name = "CIS benchmark/RootUsageQuery"
-  query_string = <<EOF
+  name            = "CIS benchmark/RootUsageQuery"
+  query_string    = <<EOF
 fields @timestamp, @message, eventName, userIdentity.type, userIdentity.principalId, sourceIPAddress
 | filter userIdentity.type = 'Root' 
   and userIdentity.invokedBy NOT EXISTS 
@@ -586,8 +586,8 @@ EOF
 resource "aws_cloudwatch_query_definition" "iam_changes" {
   count = var.iam_changes_enabled ? 1 : 0
 
-  name = "CIS benchmark/IAMChangesQuery"
-  query_string = <<EOF
+  name            = "CIS benchmark/IAMChangesQuery"
+  query_string    = <<EOF
 fields @timestamp, @message, eventName, userIdentity.arn, sourceIPAddress
 | filter (eventName = 'DeleteGroupPolicy' 
   or eventName = 'DeleteRolePolicy' 
@@ -614,8 +614,8 @@ EOF
 resource "aws_cloudwatch_query_definition" "cloudtrail_cfg_changes" {
   count = var.cloudtrail_cfg_changes_enabled ? 1 : 0
 
-  name = "CIS benchmark/CloudTrailCfgChangesQuery"
-  query_string = <<EOF
+  name            = "CIS benchmark/CloudTrailCfgChangesQuery"
+  query_string    = <<EOF
 fields @timestamp, @message, eventName, userIdentity.arn, sourceIPAddress
 | filter (eventName = 'CreateTrail' 
   or eventName = 'UpdateTrail' 
@@ -631,8 +631,8 @@ EOF
 resource "aws_cloudwatch_query_definition" "console_signin_failures" {
   count = var.console_signin_failures_enabled ? 1 : 0
 
-  name = "CIS benchmark/ConsoleSigninFailuresQuery"
-  query_string = <<EOF
+  name            = "CIS benchmark/ConsoleSigninFailuresQuery"
+  query_string    = <<EOF
 fields @timestamp, @message, eventName, userIdentity.arn, responseElements.ConsoleLogin, errorMessage
 | filter eventName = 'ConsoleLogin' 
   and responseElements.ConsoleLogin = 'Failure'
@@ -645,8 +645,8 @@ EOF
 resource "aws_cloudwatch_query_definition" "disable_or_delete_cmk" {
   count = var.disable_or_delete_cmk_enabled ? 1 : 0
 
-  name = "CIS benchmark/DisableOrDeleteCMKQuery"
-  query_string = <<EOF
+  name            = "CIS benchmark/DisableOrDeleteCMKQuery"
+  query_string    = <<EOF
 fields @timestamp, @message, eventName, userIdentity.arn, requestParameters.keyId
 | filter (eventName = 'DisableKey' 
   or eventName = 'ScheduleKeyDeletion')
@@ -659,8 +659,8 @@ EOF
 resource "aws_cloudwatch_query_definition" "s3_bucket_policy_changes" {
   count = var.s3_bucket_policy_changes_enabled ? 1 : 0
 
-  name = "CIS benchmark/S3BucketPolicyChangesQuery"
-  query_string = <<EOF
+  name            = "CIS benchmark/S3BucketPolicyChangesQuery"
+  query_string    = <<EOF
 fields @timestamp, @message, eventName, userIdentity.arn, userIdentity.sessionContext.sessionIssuer.userName, requestParameters.bucketName
 | filter (eventName = 'PutBucketAcl' 
   or eventName = 'PutBucketPolicy' 
@@ -680,8 +680,8 @@ EOF
 resource "aws_cloudwatch_query_definition" "aws_config_changes" {
   count = var.aws_config_changes_enabled ? 1 : 0
 
-  name = "CIS benchmark/AWSConfigChangesQuery"
-  query_string = <<EOF
+  name            = "CIS benchmark/AWSConfigChangesQuery"
+  query_string    = <<EOF
 fields @timestamp, @message, eventName, userIdentity.arn, sourceIPAddress
 | filter (eventSource = 'config.amazonaws.com' 
   and (eventName = 'StopConfigurationRecorder' 
@@ -697,8 +697,8 @@ EOF
 resource "aws_cloudwatch_query_definition" "security_group_changes" {
   count = var.security_group_changes_enabled ? 1 : 0
 
-  name = "CIS benchmark/SecurityGroupChangesQuery"
-  query_string = <<EOF
+  name            = "CIS benchmark/SecurityGroupChangesQuery"
+  query_string    = <<EOF
 fields @timestamp, @message, eventName, userIdentity.arn, requestParameters.groupId
 | filter (eventName = 'AuthorizeSecurityGroupIngress' 
   or eventName = 'AuthorizeSecurityGroupEgress' 
@@ -715,8 +715,8 @@ EOF
 resource "aws_cloudwatch_query_definition" "nacl_changes" {
   count = var.nacl_changes_enabled ? 1 : 0
 
-  name = "CIS benchmark/NACLChangesQuery"
-  query_string = <<EOF
+  name            = "CIS benchmark/NACLChangesQuery"
+  query_string    = <<EOF
 fields @timestamp, @message, eventName, userIdentity.arn, requestParameters.networkAclId
 | filter (eventName = 'CreateNetworkAcl' 
   or eventName = 'CreateNetworkAclEntry' 
@@ -733,8 +733,8 @@ EOF
 resource "aws_cloudwatch_query_definition" "network_gw_changes" {
   count = var.network_gw_changes_enabled ? 1 : 0
 
-  name = "CIS benchmark/NetworkGatewayChangesQuery"
-  query_string = <<EOF
+  name            = "CIS benchmark/NetworkGatewayChangesQuery"
+  query_string    = <<EOF
 fields @timestamp, @message, eventName, userIdentity.arn, sourceIPAddress
 | filter (eventName = 'CreateCustomerGateway' 
   or eventName = 'DeleteCustomerGateway' 
@@ -751,8 +751,8 @@ EOF
 resource "aws_cloudwatch_query_definition" "route_table_changes" {
   count = var.route_table_changes_enabled ? 1 : 0
 
-  name = "CIS benchmark/RouteTableChangesQuery"
-  query_string = <<EOF
+  name            = "CIS benchmark/RouteTableChangesQuery"
+  query_string    = <<EOF
 fields @timestamp, @message, eventName, userIdentity.arn, requestParameters.routeTableId
 | filter (eventName = 'CreateRoute' 
   or eventName = 'CreateRouteTable' 
@@ -770,8 +770,8 @@ EOF
 resource "aws_cloudwatch_query_definition" "vpc_changes" {
   count = var.vpc_changes_enabled ? 1 : 0
 
-  name = "CIS benchmark/VPCChangesQuery"
-  query_string = <<EOF
+  name            = "CIS benchmark/VPCChangesQuery"
+  query_string    = <<EOF
 fields @timestamp, @message, eventName, userIdentity.arn, requestParameters.vpcId
 | filter (eventName = 'CreateVpc' 
   or eventName = 'DeleteVpc' 
@@ -793,8 +793,8 @@ EOF
 resource "aws_cloudwatch_query_definition" "organizations_changes" {
   count = var.organizations_changes_enabled ? 1 : 0
 
-  name = "CIS benchmark/OrganizationsChangesQuery"
-  query_string = <<EOF
+  name            = "CIS benchmark/OrganizationsChangesQuery"
+  query_string    = <<EOF
 fields @timestamp, @message, eventName, userIdentity.arn, sourceIPAddress
 | filter (eventSource = 'organizations.amazonaws.com' 
   and (eventName = 'AcceptHandshake' 

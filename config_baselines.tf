@@ -309,7 +309,7 @@ module "config_baseline_eu-west-3" {
   sns_topic_kms_master_key_id   = var.config_sns_topic_kms_master_key_id
   include_global_resource_types = var.config_global_resources_all_regions ? true : var.region == "eu-west-3"
   exclusion_by_resource_types   = var.config_exclusion_by_resource_types
-  
+
   tags = var.tags
 
   depends_on = [aws_s3_bucket_policy.audit_log]
@@ -453,7 +453,7 @@ module "config_baseline_me-central-1" {
 
   providers = {
     aws = aws.me-central-1
-  } 
+  }
 
   iam_role_arn                  = aws_iam_service_linked_role.recorder.arn
   s3_bucket_name                = local.audit_log_bucket_id

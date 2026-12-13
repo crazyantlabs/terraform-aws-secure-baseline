@@ -23,16 +23,16 @@ resource "aws_iam_user" "admin" {
 module "secure_baseline" {
   # Option 1: Using HTTPS
   source = "git::https://github.com/YOUR_USERNAME/terraform-aws-secure-baseline.git"
-  
+
   # Option 2: Using SSH
   # source = "git::ssh://git@github.com/YOUR_USERNAME/terraform-aws-secure-baseline.git"
-  
+
   # Option 3: Using a specific branch
   # source = "git::https://github.com/YOUR_USERNAME/terraform-aws-secure-baseline.git?ref=feature-branch"
-  
+
   # Option 4: Using a specific tag
   # source = "git::https://github.com/YOUR_USERNAME/terraform-aws-secure-baseline.git?ref=v1.0.0"
-  
+
   # Option 5: Using a specific commit
   # source = "git::https://github.com/YOUR_USERNAME/terraform-aws-secure-baseline.git?ref=abcd1234"
 

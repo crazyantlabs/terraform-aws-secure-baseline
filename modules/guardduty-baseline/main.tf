@@ -16,7 +16,7 @@ resource "aws_guardduty_detector" "default" {
             enable = false
           }
         }
-        
+
       }
       kubernetes {
         audit_logs {

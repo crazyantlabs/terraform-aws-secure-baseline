@@ -1,7 +1,7 @@
 
 locals {
   cloudwatch_central_monitoring_monitoring_account_id = var.master_account_id
-  cloudwatch_central_monitoring_source_account_ids   = [for account in var.member_accounts : account.account_id]
+  cloudwatch_central_monitoring_source_account_ids    = [for account in var.member_accounts : account.account_id]
 
   is_monitoring_account = var.account_type == "master"
 }
