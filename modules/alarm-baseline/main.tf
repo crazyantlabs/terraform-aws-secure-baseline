@@ -39,17 +39,48 @@ data "aws_iam_policy_document" "alarms-sns-policy" {
 # CloudWatch metrics and alarms defined in the CIS benchmark.
 # --------------------------------------------------------------------------------------------------
 
+locals {
+  # Events made by an excluded AWS service (userIdentity.invokedBy) are left out. Most events have no
+  # invokedBy at all, and "!=" is not documented to match an absent field, so NOT EXISTS keeps them.
+  # With no excluded invokers, the pattern and the query are unchanged.
+  unauthorized_api_calls_pattern_exclusions = length(var.unauthorized_api_calls_excluded_invokers) == 0 ? "" : format(
+    " && (($.userIdentity.invokedBy NOT EXISTS) || (%s))",
+    join(" && ", [for invoker in var.unauthorized_api_calls_excluded_invokers : "($.userIdentity.invokedBy!=\"${invoker}\")"])
+  )
+  unauthorized_api_calls_pattern = "{(($.errorCode = \"*UnauthorizedOperation\") || ($.errorCode = \"AccessDenied*\")) && (($.sourceIPAddress!=\"delivery.logs.amazonaws.com\") && ($.eventName!=\"HeadBucket\"))${local.unauthorized_api_calls_pattern_exclusions}}"
+
+  unauthorized_api_calls_query_exclusions = length(var.unauthorized_api_calls_excluded_invokers) == 0 ? "" : format(
+    "  and (not ispresent(userIdentity.invokedBy) or userIdentity.invokedBy not in [%s])\n",
+    join(", ", [for invoker in var.unauthorized_api_calls_excluded_invokers : "'${invoker}'"])
+  )
+  unauthorized_api_calls_query = <<EOF
+fields @timestamp, @message, eventName, errorCode, sourceIPAddress, userIdentity.arn
+| filter (errorCode like /UnauthorizedOperation/ or errorCode like /AccessDenied/) 
+  and sourceIPAddress != 'delivery.logs.amazonaws.com' 
+  and eventName != 'HeadBucket'
+${local.unauthorized_api_calls_query_exclusions}| sort @timestamp desc
+| limit 100
+EOF
+}
+
 resource "aws_cloudwatch_log_metric_filter" "unauthorized_api_calls" {
   count = var.unauthorized_api_calls_enabled ? 1 : 0
 
   name           = "UnauthorizedAPICalls"
-  pattern        = "{(($.errorCode = \"*UnauthorizedOperation\") || ($.errorCode = \"AccessDenied*\")) && (($.sourceIPAddress!=\"delivery.logs.amazonaws.com\") && ($.eventName!=\"HeadBucket\"))}"
+  pattern        = local.unauthorized_api_calls_pattern
   log_group_name = var.cloudtrail_log_group_name
 
   metric_transformation {
     name      = "UnauthorizedAPICalls"
     namespace = var.alarm_namespace
     value     = "1"
+  }
+
+  lifecycle {
+    precondition {
+      condition     = length(local.unauthorized_api_calls_pattern) <= 1024
+      error_message = "The UnauthorizedAPICalls filter pattern is longer than the 1024 characters CloudWatch Logs allows. Shorten unauthorized_api_calls_excluded_invokers."
+    }
   }
 }
 
@@ -542,14 +573,7 @@ resource "aws_cloudwatch_query_definition" "unauthorized_api_calls" {
   count = var.unauthorized_api_calls_enabled ? 1 : 0
 
   name            = "CIS benchmark/UnauthorizedAPICallsQuery"
-  query_string    = <<EOF
-fields @timestamp, @message, eventName, errorCode, sourceIPAddress, userIdentity.arn
-| filter (errorCode like /UnauthorizedOperation/ or errorCode like /AccessDenied/) 
-  and sourceIPAddress != 'delivery.logs.amazonaws.com' 
-  and eventName != 'HeadBucket'
-| sort @timestamp desc
-| limit 100
-EOF
+  query_string    = local.unauthorized_api_calls_query
   log_group_names = [var.cloudtrail_log_group_name]
 }
 

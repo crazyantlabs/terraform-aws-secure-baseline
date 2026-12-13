@@ -472,6 +472,17 @@ variable "unauthorized_api_calls_enabled" {
   default     = true
 }
 
+variable "unauthorized_api_calls_excluded_invokers" {
+  description = "AWS service principals (for example `config.amazonaws.com`) whose calls the unauthorized_api_calls alarm and its query ignore, matched on `userIdentity.invokedBy`. Events without `invokedBy`, such as calls by IAM users and roles, are always counted."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for invoker in var.unauthorized_api_calls_excluded_invokers : can(regex("^[A-Za-z0-9.-]+$", invoker))])
+    error_message = "Each value must be an AWS service principal such as config.amazonaws.com: letters, digits, dots and hyphens only."
+  }
+}
+
 variable "no_mfa_console_signin_enabled" {
   description = "The boolean flag whether the no_mfa_console_signin alarm is enabled or not. No resources are created when set to false."
   type        = bool
