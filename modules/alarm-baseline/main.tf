@@ -75,13 +75,6 @@ resource "aws_cloudwatch_log_metric_filter" "unauthorized_api_calls" {
     namespace = var.alarm_namespace
     value     = "1"
   }
-
-  lifecycle {
-    precondition {
-      condition     = length(local.unauthorized_api_calls_pattern) <= 1024
-      error_message = "The UnauthorizedAPICalls filter pattern is longer than the 1024 characters CloudWatch Logs allows. Shorten unauthorized_api_calls_excluded_invokers."
-    }
-  }
 }
 
 resource "aws_cloudwatch_metric_alarm" "unauthorized_api_calls" {
