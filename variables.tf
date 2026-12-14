@@ -121,7 +121,7 @@ variable "audit_log_lifecycle_expiration_days" {
   description = "The number of days after log creation when the log file is expired. Setting to zero disables the expiration."
   type        = number
   default     = 0
-} 
+}
 
 variable "audit_log_bucket_force_destroy" {
   description = "A boolean that indicates all objects should be deleted from the audit log bucket so that the bucket can be destroyed without error. These objects are not recoverable."
@@ -472,6 +472,18 @@ variable "unauthorized_api_calls_enabled" {
   default     = true
 }
 
+variable "unauthorized_api_calls_excluded_invokers" {
+  description = "Values of `userIdentity.invokedBy`, usually AWS service principals such as `config.amazonaws.com`, whose calls the unauthorized_api_calls alarm and its query ignore. A value matches that exact `invokedBy` only, and drops every call carrying it, including one a person started through that service. Events without `invokedBy`, such as direct calls by IAM users and roles, are not affected and still go through the alarm's existing filters."
+  type        = list(string)
+  default     = []
+  nullable    = false
+
+  validation {
+    condition     = alltrue([for invoker in var.unauthorized_api_calls_excluded_invokers : can(regex("^[A-Za-z0-9.-]+( [A-Za-z0-9.-]+)*$", invoker))])
+    error_message = "Each value must be an invokedBy value such as config.amazonaws.com: letters, digits, dots and hyphens, with single spaces between words."
+  }
+}
+
 variable "no_mfa_console_signin_enabled" {
   description = "The boolean flag whether the no_mfa_console_signin alarm is enabled or not. No resources are created when set to false."
   type        = bool
@@ -726,6 +738,6 @@ variable "cloudwatch_central_monitoring_resource_types" {
 
 variable "cloudwatch_central_monitoring_sink_arn" {
   description = "A map of region to the monitoring data sink ARN. Only used for source accounts."
-  type = map(string)
-  default = {}
+  type        = map(string)
+  default     = {}
 }

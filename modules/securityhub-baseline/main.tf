@@ -154,7 +154,7 @@ resource "aws_securityhub_product_subscription" "products" {
 # Disable global resources for regions other than us-east-1
 data "aws_securityhub_standards_control_associations" "global_resources" {
   for_each = data.aws_region.current.region != "us-east-1" ? toset(local.global_resources) : toset([])
-  
+
   security_control_id = each.key
 
   depends_on = [aws_securityhub_account.main]
@@ -198,7 +198,7 @@ resource "aws_securityhub_standards_control_association" "disable_global_resourc
 # Disable controls that are not needed
 data "aws_securityhub_standards_control_associations" "disabled_controls" {
   for_each = toset(local.disabled_controls)
-    
+
   security_control_id = each.key
 
   depends_on = [aws_securityhub_account.main]
@@ -206,7 +206,7 @@ data "aws_securityhub_standards_control_associations" "disabled_controls" {
 
 resource "aws_securityhub_standards_control_association" "disable_disabled_controls" {
   for_each = local.disabled_controls_to_disable
-  
+
   standards_arn       = each.value.standards_arn
   security_control_id = each.value.security_control_id
   association_status  = "DISABLED"

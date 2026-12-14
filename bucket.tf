@@ -8,10 +8,10 @@ locals {
   audit_log_bucket_id  = local.use_external_bucket ? data.aws_s3_bucket.external[0].id : module.audit_log_bucket[0].this_bucket.id
   audit_log_bucket_arn = local.use_external_bucket ? data.aws_s3_bucket.external[0].arn : module.audit_log_bucket[0].this_bucket.arn
 
-  audit_log_cloudtrail_destination = join("/", [local.audit_log_bucket_arn, trim(var.cloudtrail_s3_key_prefix, "/")])
-  audit_log_config_destination     = join("/", [local.audit_log_bucket_arn, trim(var.config_s3_bucket_key_prefix, "/")])
-  audit_log_flow_logs_destination  = join("/", [local.audit_log_bucket_arn, trim(var.vpc_flow_logs_s3_key_prefix, "/")])
-  audit_log_backup_report_destination  = join("/", [local.audit_log_bucket_arn, trim(var.backup_s3_key_prefix, "/")])
+  audit_log_cloudtrail_destination    = join("/", [local.audit_log_bucket_arn, trim(var.cloudtrail_s3_key_prefix, "/")])
+  audit_log_config_destination        = join("/", [local.audit_log_bucket_arn, trim(var.config_s3_bucket_key_prefix, "/")])
+  audit_log_flow_logs_destination     = join("/", [local.audit_log_bucket_arn, trim(var.vpc_flow_logs_s3_key_prefix, "/")])
+  audit_log_backup_report_destination = join("/", [local.audit_log_bucket_arn, trim(var.backup_s3_key_prefix, "/")])
 
   management_account_id = local.is_individual_account ? var.aws_account_id : data.aws_organizations_organization.org[0].master_account_id
 }
@@ -215,7 +215,7 @@ data "aws_iam_policy_document" "audit_log_config" {
 # Service linked role for AWSServiceRoleForBackupReports
 data "aws_iam_role" "backup_reports" {
   count = local.use_external_bucket ? 0 : 1
-  
+
   name = "AWSServiceRoleForBackupReports"
 }
 
