@@ -473,9 +473,10 @@ variable "unauthorized_api_calls_enabled" {
 }
 
 variable "unauthorized_api_calls_excluded_invokers" {
-  description = "Values of `userIdentity.invokedBy`, usually AWS service principals such as `config.amazonaws.com`, whose calls the unauthorized_api_calls alarm and its query ignore. Every call made through an excluded service is dropped, including one a person started through it. Events without `invokedBy`, such as direct calls by IAM users and roles, are always counted."
+  description = "Values of `userIdentity.invokedBy`, usually AWS service principals such as `config.amazonaws.com`, whose calls the unauthorized_api_calls alarm and its query ignore. A value matches that exact `invokedBy` only, and drops every call carrying it, including one a person started through that service. Events without `invokedBy`, such as direct calls by IAM users and roles, are not affected and still go through the alarm's existing filters."
   type        = list(string)
   default     = []
+  nullable    = false
 
   validation {
     condition     = alltrue([for invoker in var.unauthorized_api_calls_excluded_invokers : can(regex("^[A-Za-z0-9.-]+( [A-Za-z0-9.-]+)*$", invoker))])
