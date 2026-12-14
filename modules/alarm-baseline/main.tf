@@ -568,6 +568,9 @@ resource "aws_cloudwatch_query_definition" "unauthorized_api_calls" {
   name            = "CIS benchmark/UnauthorizedAPICallsQuery"
   query_string    = local.unauthorized_api_calls_query
   log_group_names = [var.cloudtrail_log_group_name]
+
+  # Update the query only after the metric filter, so a rejected pattern leaves both on the old exclusions.
+  depends_on = [aws_cloudwatch_log_metric_filter.unauthorized_api_calls]
 }
 
 resource "aws_cloudwatch_query_definition" "no_mfa_console_signin" {
