@@ -18,8 +18,8 @@ locals {
   audit_log_flow_logs_destination     = join("/", [local.audit_log_bucket_arn, trim(var.vpc_flow_logs_s3_key_prefix, "/")])
   audit_log_backup_report_destination = join("/", [local.audit_log_bucket_arn, trim(var.backup_s3_key_prefix, "/")])
 
-  # Null where the organization lookup does not run (an external bucket): only the policy of a
-  # bucket this module creates uses it.
+  # Null for a master or member account with an external bucket, where the organization lookup
+  # does not run: only the policy of a bucket this module creates uses it.
   management_account_id = local.is_individual_account ? var.aws_account_id : one(data.aws_organizations_organization.org[*].master_account_id)
 }
 
