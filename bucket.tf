@@ -5,8 +5,12 @@
 locals {
   use_external_bucket = var.use_external_audit_log_bucket
 
-  audit_log_bucket_id  = local.use_external_bucket ? data.aws_s3_bucket.external[0].id : module.audit_log_bucket[0].this_bucket.id
-  audit_log_bucket_arn = local.use_external_bucket ? data.aws_s3_bucket.external[0].arn : module.audit_log_bucket[0].this_bucket.arn
+  # An external bucket's ID and ARN are built from its name, not read with a data "aws_s3_bucket"
+  # lookup: that lookup also reads the bucket's website configuration, which a bucket owned by
+  # another account refuses (s3:GetBucketWebsite AccessDenied on every plan, which sets off the
+  # unauthorized API calls alarm). The module writes the "aws" partition in its ARNs elsewhere too.
+  audit_log_bucket_id  = local.use_external_bucket ? var.audit_log_bucket_name : module.audit_log_bucket[0].this_bucket.id
+  audit_log_bucket_arn = local.use_external_bucket ? "arn:aws:s3:::${var.audit_log_bucket_name}" : module.audit_log_bucket[0].this_bucket.arn
 
   audit_log_cloudtrail_destination    = join("/", [local.audit_log_bucket_arn, trim(var.cloudtrail_s3_key_prefix, "/")])
   audit_log_config_destination        = join("/", [local.audit_log_bucket_arn, trim(var.config_s3_bucket_key_prefix, "/")])
@@ -19,14 +23,8 @@ locals {
 }
 
 # --------------------------------------------------------------------------------------------------
-# Case 1. Use the external S3 bucket.
+# Case 1. Use the external S3 bucket: nothing to look up (see audit_log_bucket_arn above).
 # --------------------------------------------------------------------------------------------------
-
-data "aws_s3_bucket" "external" {
-  count = local.use_external_bucket ? 1 : 0
-
-  bucket = var.audit_log_bucket_name
-}
 
 # --------------------------------------------------------------------------------------------------
 # Case 2. Create a new S3 bucket.
