@@ -8,9 +8,10 @@ locals {
   # An external bucket's ID and ARN are built from its name, not read with a data "aws_s3_bucket"
   # lookup: that lookup also reads the bucket's website configuration, which a bucket owned by
   # another account refuses (s3:GetBucketWebsite AccessDenied on every plan, which sets off the
-  # unauthorized API calls alarm). The module writes the "aws" partition in its ARNs elsewhere too.
+  # unauthorized API calls alarm). The partition comes from the caller's ARN, as the lookup's did, so
+  # the ARN (a flow log destination, whose change replaces the flow log) stays the same everywhere.
   audit_log_bucket_id  = local.use_external_bucket ? var.audit_log_bucket_name : module.audit_log_bucket[0].this_bucket.id
-  audit_log_bucket_arn = local.use_external_bucket ? "arn:aws:s3:::${var.audit_log_bucket_name}" : module.audit_log_bucket[0].this_bucket.arn
+  audit_log_bucket_arn = local.use_external_bucket ? "arn:${split(":", data.aws_caller_identity.current.arn)[1]}:s3:::${var.audit_log_bucket_name}" : module.audit_log_bucket[0].this_bucket.arn
 
   audit_log_cloudtrail_destination    = join("/", [local.audit_log_bucket_arn, trim(var.cloudtrail_s3_key_prefix, "/")])
   audit_log_config_destination        = join("/", [local.audit_log_bucket_arn, trim(var.config_s3_bucket_key_prefix, "/")])
