@@ -10,13 +10,13 @@ variable "cloudtrail_name" {
 }
 
 variable "cloudtrail_sns_topic_enabled" {
-  description = "Specifies whether the trail is delivered to a SNS topic."
+  description = "Specifies whether the trail is delivered to a SNS topic. Takes effect when the trail is created only."
   type        = bool
   default     = true
 }
 
 variable "cloudtrail_sns_topic_name" {
-  description = "The SNS topic linked to the CloudTrail"
+  description = "The SNS topic linked to the CloudTrail. A new name reaches the trail when it is created only."
   type        = string
   default     = "cloudtrail-multi-region-sns-topic"
 }

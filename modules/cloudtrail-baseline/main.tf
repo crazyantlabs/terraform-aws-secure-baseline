@@ -296,14 +296,17 @@ resource "aws_cloudtrail" "global" {
   tags = var.tags
 
   lifecycle {
-    # The provider (aws_cloudtrail's read in v6.x) stores the topic's bare name in state when the
-    # topic is in the reading account and the trail's home region, and its ARN otherwise; it never
-    # compares the two forms. The ARN set above (needed when the topic and the trail are in
-    # different accounts, as with an organization trail run by a delegated administrator) therefore
-    # differs from state on every plan, and each apply calls UpdateTrail, which sets off the
-    # CloudTrail configuration changes alarm. A bare name instead would be looked up in the trail's
-    # own account. So the value is set when the trail is created and not compared afterwards:
-    # to point an existing trail at another topic, update or replace the trail explicitly.
+    # The provider (aws_cloudtrail's read, v6.x) stores the topic's bare name in state when the
+    # topic is in the reading account and the trail's home region, which is always so here, and
+    # compares it with the ARN set above without normalising either. The plan never settles and
+    # each apply calls UpdateTrail, which sets off the CloudTrail configuration changes alarm. A bare
+    # name in the configuration is no remedy: with an organization trail run by a delegated
+    # administrator the trail is in another account, where CloudTrail would look the name up.
+    #
+    # So the topic is set when the trail is created and not compared afterwards: enabling,
+    # disabling or renaming the topic no longer reaches an existing trail. Correct one in place:
+    # point it at the topic's ARN (or at none) with an UpdateTrail, or drop this ignore for one
+    # apply. Never replace the trail for it.
     ignore_changes = [sns_topic_name]
   }
 
