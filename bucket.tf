@@ -5,26 +5,27 @@
 locals {
   use_external_bucket = var.use_external_audit_log_bucket
 
-  audit_log_bucket_id  = local.use_external_bucket ? data.aws_s3_bucket.external[0].id : module.audit_log_bucket[0].this_bucket.id
-  audit_log_bucket_arn = local.use_external_bucket ? data.aws_s3_bucket.external[0].arn : module.audit_log_bucket[0].this_bucket.arn
+  # An external bucket's ID and ARN are built from its name, not read with a data "aws_s3_bucket"
+  # lookup: that lookup also reads the bucket's website configuration, which a bucket owned by
+  # another account refuses (s3:GetBucketWebsite AccessDenied on every plan, which sets off the
+  # unauthorized API calls alarm). The partition comes from the caller's ARN, as the lookup's did, so
+  # the ARN (a flow log destination, whose change replaces the flow log) stays the same everywhere.
+  audit_log_bucket_id  = local.use_external_bucket ? var.audit_log_bucket_name : module.audit_log_bucket[0].this_bucket.id
+  audit_log_bucket_arn = local.use_external_bucket ? "arn:${split(":", data.aws_caller_identity.current.arn)[1]}:s3:::${var.audit_log_bucket_name}" : module.audit_log_bucket[0].this_bucket.arn
 
   audit_log_cloudtrail_destination    = join("/", [local.audit_log_bucket_arn, trim(var.cloudtrail_s3_key_prefix, "/")])
   audit_log_config_destination        = join("/", [local.audit_log_bucket_arn, trim(var.config_s3_bucket_key_prefix, "/")])
   audit_log_flow_logs_destination     = join("/", [local.audit_log_bucket_arn, trim(var.vpc_flow_logs_s3_key_prefix, "/")])
   audit_log_backup_report_destination = join("/", [local.audit_log_bucket_arn, trim(var.backup_s3_key_prefix, "/")])
 
-  management_account_id = local.is_individual_account ? var.aws_account_id : data.aws_organizations_organization.org[0].master_account_id
+  # Null for a master or member account with an external bucket, where the organization lookup
+  # does not run: only the policy of a bucket this module creates uses it.
+  management_account_id = local.is_individual_account ? var.aws_account_id : one(data.aws_organizations_organization.org[*].master_account_id)
 }
 
 # --------------------------------------------------------------------------------------------------
-# Case 1. Use the external S3 bucket.
+# Case 1. Use the external S3 bucket: nothing to look up (see audit_log_bucket_arn above).
 # --------------------------------------------------------------------------------------------------
-
-data "aws_s3_bucket" "external" {
-  count = local.use_external_bucket ? 1 : 0
-
-  bucket = var.audit_log_bucket_name
-}
 
 # --------------------------------------------------------------------------------------------------
 # Case 2. Create a new S3 bucket.
@@ -51,8 +52,11 @@ module "audit_log_bucket" {
   depends_on = [module.s3_baseline]
 }
 
+# Read the organization only where its result is used: the CloudTrail statement of the policy of a
+# bucket this module creates. A member account usually cannot call organizations:ListAccounts
+# (which the provider makes here), and each refused call sets off the unauthorized API calls alarm.
 data "aws_organizations_organization" "org" {
-  count = local.is_individual_account ? 0 : 1
+  count = !local.is_individual_account && !local.use_external_bucket ? 1 : 0
 }
 
 # Apply policies to enforce SSL connections.
