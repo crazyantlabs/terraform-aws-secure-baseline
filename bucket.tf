@@ -13,7 +13,9 @@ locals {
   audit_log_flow_logs_destination     = join("/", [local.audit_log_bucket_arn, trim(var.vpc_flow_logs_s3_key_prefix, "/")])
   audit_log_backup_report_destination = join("/", [local.audit_log_bucket_arn, trim(var.backup_s3_key_prefix, "/")])
 
-  management_account_id = local.is_individual_account ? var.aws_account_id : data.aws_organizations_organization.org[0].master_account_id
+  # Null where the organization lookup does not run (an external bucket): only the policy of a
+  # bucket this module creates uses it.
+  management_account_id = local.is_individual_account ? var.aws_account_id : one(data.aws_organizations_organization.org[*].master_account_id)
 }
 
 # --------------------------------------------------------------------------------------------------
@@ -51,8 +53,11 @@ module "audit_log_bucket" {
   depends_on = [module.s3_baseline]
 }
 
+# Read the organization only where its result is used: the CloudTrail statement of the policy of a
+# bucket this module creates. A member account usually cannot call organizations:ListAccounts
+# (which the provider makes here), and each refused call sets off the unauthorized API calls alarm.
 data "aws_organizations_organization" "org" {
-  count = local.is_individual_account ? 0 : 1
+  count = !local.is_individual_account && !local.use_external_bucket ? 1 : 0
 }
 
 # Apply policies to enforce SSL connections.
