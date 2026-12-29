@@ -4,7 +4,7 @@ output "cloudtrail" {
 }
 
 output "cloudtrail_sns_topic" {
-  description = "The sns topic linked to the cloudtrail."
+  description = "The SNS topic this module creates for the trail. It is linked to the trail when the trail is created only."
   value       = var.cloudtrail_sns_topic_enabled ? aws_sns_topic.cloudtrail-sns-topic[0] : null
 }
 

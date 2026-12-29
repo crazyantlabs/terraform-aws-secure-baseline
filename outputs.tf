@@ -26,7 +26,7 @@ output "cloudtrail" {
 }
 
 output "cloudtrail_sns_topic" {
-  description = "The sns topic linked to the cloudtrail."
+  description = "The SNS topic this module creates for the trail. It is linked to the trail when the trail is created only."
   value       = one(module.cloudtrail_baseline[*].cloudtrail_sns_topic)
 }
 
